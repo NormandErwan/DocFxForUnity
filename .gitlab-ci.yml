@@ -10,7 +10,7 @@ pages:
   script:
     - curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0 --install-dir "$DOTNET_ROOT"
     - export PATH="$DOTNET_ROOT:$HOME/.dotnet/tools:$PATH"
-    - dotnet tool install -g docfx --version 2.81.0 # renovate: docfx
+    - dotnet tool install -g docfx --version 2.82.0 # renovate: docfx
     - cp README.md Documentation/index.md
     - docfx Documentation/docfx.json --warningsAsErrors
     - mv _site public
