@@ -171,7 +171,7 @@ If you're using GitHub:
 3. Commit and push on the `main` branch: your documentation will be built and deployed to `https://<username>.github.io/<repository>`.
 
 The workflow reads the Unity managed DLLs from the public [game-ci](https://game.ci/) editor Docker image
-`unityci/editor:ubuntu-<unity version>-linux-il2cpp-3.2.2`. Unity is never activated, so no license is needed.
+`unityci/editor:ubuntu-<unity version>-linux-il2cpp-4`. Unity is never activated, so no license is needed.
 
 If you're using GitLab, use the provided
 [`.gitlab-ci.yml`](https://github.com/NormandErwan/DocFxForUnity/blob/main/.gitlab-ci.yml). It runs in the same
