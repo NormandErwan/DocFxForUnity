@@ -162,7 +162,8 @@ If you're using GitHub:
     ```
 
     Set `UNITY_VERSION` at the top of the workflow to your Unity version, and `DOTNET_VERSION` to the .NET SDK your
-    DocFX version needs. The `Check Unity API links` step reads `_site/api/DocFxForUnity.Player.html`: point it to one of your pages, or delete it.
+    DocFX version needs. Set the xref map of `docfx.json` to the same Unity version, see
+    [Reference another Unity version](#reference-another-unity-version). The `Check Unity API links` step reads `_site/api/DocFxForUnity.Player.html`: point it to one of your pages, or delete it.
 
 2. [Configure the Pages of your repository to use GitHub Actions.](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)
 3. Commit and push on the `main` branch: your documentation will be built and deployed to `https://<username>.github.io/<repository>`.

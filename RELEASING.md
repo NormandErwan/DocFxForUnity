@@ -36,7 +36,7 @@ itself once the CI passes, except for a new Unity LTS line:
 | DocFX or Unity fix, CI passes | Renovate squash-merges it as `fix(deps):` | Nothing |
 | DocFX needs a newer .NET SDK | The `Check that DocFX runs on the documented .NET SDK` step fails | Raise `DOTNET_VERSION` in the workflow, the .NET channel in `.gitlab-ci.yml` and the .NET SDK in the README, add `!` to the PR title, then merge |
 | CI fails at another step | Renovate leaves the PR open | Fix the PR or close it |
-| New Unity LTS line (`Unity LTS` PR, minor update) | Renovate leaves the PR open | Decide whether to move the example to this line. If so, rename the PR `feat(deps)!: ...`, then merge |
+| New Unity LTS line (`feat(deps)!:` PR) | Renovate leaves the PR open | Decide whether to move the example to this line. If so, merge it |
 
 Automerge needs three repository settings: `main` requires the `build` check to pass, only squash-merge is allowed,
 and auto-merge is allowed.

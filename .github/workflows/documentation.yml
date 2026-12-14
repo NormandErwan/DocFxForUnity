@@ -45,7 +45,7 @@ jobs:
         run: |
           sdk_major=${DOTNET_VERSION%%.*}
           tfms=$(find "$HOME/.dotnet/tools/.store/docfx" -type d -path '*/tools/net*' -name 'net*' -prune \
-            | sed 's#.*/net##' | sort -uV)
+            | sed 's#.*/net##' | grep -E '^[0-9]+\.[0-9]+$' | sort -uV)
           echo "DocFX $DOCFX_VERSION targets .NET: $(echo $tfms)"
           oldest=$(echo "$tfms" | head -n 1)
           if [ -z "$oldest" ] || [ "${oldest%%.*}" -gt "$sdk_major" ]; then
