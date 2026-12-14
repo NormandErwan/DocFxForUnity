@@ -11,14 +11,17 @@ GitLab mirror, which publishes no release.
 
 The version follows [Semantic Versioning](https://semver.org/): `major.minor.patch`. It is computed from the
 [Conventional Commits](https://www.conventionalcommits.org/) prefix of each merged PR title (PRs are squash-merged, so
-the title becomes the commit message):
+the title becomes the commit message).
+
+A change is breaking (major) only when a user who follows the README of the new release must change their environment
+or the files they copied. A change inside this repository alone, such as a new xref map, is not.
 
 | Change | PR title prefix | Release |
 |--------|-----------------|---------|
 | New DocFX version that runs on the documented .NET SDK | `fix(deps):` | Patch |
 | New DocFX version that needs a newer .NET SDK | `fix(deps)!:` | Major |
 | Unity fix in the same LTS line, such as 6000.3.26f1 to 6000.3.30f1 | `fix(deps):` | Patch |
-| New Unity LTS line, such as 6000.3 to 6000.7: the xref map changes | `feat(deps)!:` | Major |
+| New Unity LTS line, such as 6000.3 to 6000.7: users keep the xref map of their own Unity version | `feat(deps):` | Minor |
 | Compatible addition to the files users copy (`Documentation/`, the workflows) | `feat:` | Minor |
 | Incompatible change to those files, such as a renamed file or a new required step | `feat!:` | Major |
 | Fix in those files | `fix:` | Patch |
@@ -36,7 +39,7 @@ itself once the CI passes, except for a new Unity LTS line:
 | DocFX or Unity fix, CI passes | Renovate squash-merges it as `fix(deps):` | Nothing |
 | DocFX needs a newer .NET SDK | The `Install DocFX` step fails: it installs DocFX for `DOTNET_VERSION` only | Raise `DOTNET_VERSION` in the workflow, the .NET channel in `.gitlab-ci.yml` and the .NET SDK in the README, add `!` to the PR title, then merge |
 | CI fails at another step | Renovate leaves the PR open | Fix the PR or close it |
-| New Unity LTS line (`feat(deps)!:` PR) | Renovate leaves the PR open | Decide whether to move the example to this line. If so, merge it |
+| New Unity LTS line (`feat(deps):` PR) | Renovate leaves the PR open | Decide whether to move the example to this line. If so, merge it |
 
 Automerge needs these repository settings: `main` requires the `build` check to pass, only squash-merge is allowed,
 with the PR title as the default commit message, and auto-merge is allowed.

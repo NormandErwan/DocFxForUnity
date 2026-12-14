@@ -54,10 +54,10 @@
       "automerge": true
     },
     {
-      "description": "A new Unity LTS line (6000.3 to 6000.7) is a minor update for Renovate and a breaking change for this repository: title it feat(deps)! and leave it to a human (see RELEASING.md)",
+      "description": "A new Unity LTS line (6000.3 to 6000.7) is a feature: users need not change anything (see RELEASING.md). Leave it to a human, as it moves the example project",
       "matchDepNames": ["Unity Editor"],
       "matchUpdateTypes": ["minor", "major"],
-      "commitMessagePrefix": "feat(deps)!:"
+      "semanticCommitType": "feat"
     },
     {
       "description": "Update every DocFX occurrence together, as fix(deps) commits",
