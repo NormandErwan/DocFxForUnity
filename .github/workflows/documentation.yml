@@ -80,7 +80,7 @@ jobs:
           unity=$UNITY_VERSION
           page=_site/api/DocFxForUnity.Player.html
           for type in Object Component Behaviour MonoBehaviour AudioClip; do
-            grep -q "href=\"https://docs.unity3d.com/${unity%.*}/Documentation/ScriptReference/$type.html\"" $page \
+            grep -q "href=\"https://docs.unity.com/en-us/engine/${unity%.*}/script-reference/unityengine/${type,,}\"" $page \
               || { echo "::error::Missing link to Unity $type in $page"; exit 1; }
           done
 
