@@ -28,7 +28,7 @@ builds this example on each change with the latest DocFX and the Unity LTS versi
 
 Only this combination is tested. For an older DocFX, Unity or .NET version, use a
 [release](https://github.com/NormandErwan/DocFxForUnity/releases): the README of each release lists the combination
-it was tested with. See [RELEASING.md](RELEASING.md) for what changes the version number.
+it was tested with. See [RELEASING.md](https://github.com/NormandErwan/DocFxForUnity/blob/main/RELEASING.md) for what changes the version number.
 
 DocFX stops on a C# compilation error: it must find the Unity managed DLLs, see [Troubleshooting](#troubleshooting--faq).
 To document another Unity version, see [Reference another Unity version](#reference-another-unity-version).
