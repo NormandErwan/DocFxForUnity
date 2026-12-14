@@ -8,6 +8,7 @@ pages:
     UNITY_MANAGED_PATH: /opt/unity/Editor/Data/Managed/UnityEngine
     DOTNET_ROOT: /opt/dotnet
   script:
+    # Keep the .NET channel equal to DOTNET_VERSION in .github/workflows/documentation.yml
     - curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0 --install-dir "$DOTNET_ROOT"
     - export PATH="$DOTNET_ROOT:$HOME/.dotnet/tools:$PATH"
     - dotnet tool install -g docfx --version 2.81.0 # renovate: docfx
