@@ -1,31 +1,24 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "extends": ["config:recommended"],
   "semanticCommits": "enabled",
+  "automergeStrategy": "squash",
   "customManagers": [
     {
       "customType": "regex",
       "description": "Unity LTS version in CI files, on lines marked `# renovate: unity-lts`",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/documentation\\.yml$/",
-        "/^\\.gitlab-ci\\.yml$/"
-      ],
-      "matchStrings": [
-        "(?<currentValue>\\d+\\.\\d+\\.\\d+f\\d+)[^\\n]*# renovate:[^\\n]*\\bunity-lts\\b"
-      ],
+      "managerFilePatterns": ["/^\\.github/workflows/documentation\\.yml$/", "/^\\.gitlab-ci\\.yml$/"],
+      "matchStrings": ["(?<currentValue>\\d+\\.\\d+\\.\\d+f\\d+)[^\\n]*# renovate:[^\\n]*\\bunity-lts\\b"],
       "depNameTemplate": "Unity Editor",
       "datasourceTemplate": "unity3d"
     },
     {
       "customType": "regex",
-      "description": "Unity xref map of the Unity LTS version",
-      "managerFilePatterns": [
-        "/^Documentation/docfx\\.json$/"
-      ],
+      "description": "Unity LTS line (YYYY.x) of the xref map and of the README compatibility table",
+      "managerFilePatterns": ["/^Documentation/docfx\\.json$/", "/^README\\.md$/"],
       "matchStrings": [
-        "UnityXrefMaps/(?<currentValue>\\d+\\.\\d+)/xrefmap\\.yml"
+        "UnityXrefMaps/(?<currentValue>\\d+\\.\\d+)/xrefmap\\.yml",
+        "\\| (?<currentValue>\\d+\\.\\d+) LTS <!-- renovate: unity-lts -->"
       ],
       "depNameTemplate": "Unity Editor",
       "datasourceTemplate": "unity3d",
@@ -35,14 +28,10 @@
     {
       "customType": "regex",
       "description": "DocFX version, on lines marked `renovate: docfx`",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/documentation\\.yml$/",
-        "/^\\.gitlab-ci\\.yml$/",
-        "/^README\\.md$/"
-      ],
+      "managerFilePatterns": ["/^\\.github/workflows/documentation\\.yml$/", "/^\\.gitlab-ci\\.yml$/", "/^README\\.md$/"],
       "matchStrings": [
         "DOCFX_VERSION: (?<currentValue>\\d+\\.\\d+\\.\\d+) # renovate: docfx",
-        "docfx --version (?<currentValue>\\d+\\.\\d+\\.\\d+) # renovate: docfx",
+        "docfx --version (?<currentValue>\\d+\\.\\d+\\.\\d+)[^\\n]*# renovate: docfx",
         "\\| (?<currentValue>\\d+\\.\\d+\\.\\d+) <!-- renovate: docfx -->"
       ],
       "depNameTemplate": "docfx",
@@ -52,61 +41,35 @@
   ],
   "packageRules": [
     {
-      "description": "Update Unity version, game-ci image and xref map together, as fix(deps) commits",
-      "matchDepNames": [
-        "Unity Editor"
-      ],
+      "description": "Update Unity version, game-ci image, xref map and README together, as fix(deps) commits",
+      "matchDepNames": ["Unity Editor"],
       "groupName": "Unity LTS",
       "separateMinorPatch": true,
       "semanticCommitType": "fix"
     },
     {
       "description": "Automerge Unity fixes within the same LTS line once the CI passes",
-      "matchDepNames": [
-        "Unity Editor"
-      ],
-      "matchUpdateTypes": [
-        "patch"
-      ],
+      "matchDepNames": ["Unity Editor"],
+      "matchUpdateTypes": ["patch"],
       "automerge": true
     },
     {
       "description": "A new Unity LTS line (6000.3 to 6000.7) is a minor update for Renovate and a breaking change for this repository: title it feat(deps)! and leave it to a human (see RELEASING.md)",
-      "matchDepNames": [
-        "Unity Editor"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "major"
-      ],
+      "matchDepNames": ["Unity Editor"],
+      "matchUpdateTypes": ["minor", "major"],
       "commitMessagePrefix": "feat(deps)!:"
     },
     {
       "description": "Update every DocFX occurrence together, as fix(deps) commits",
-      "matchDepNames": [
-        "docfx"
-      ],
+      "matchDepNames": ["docfx"],
       "groupName": "DocFX",
       "semanticCommitType": "fix"
     },
     {
       "description": "Automerge DocFX minor and patch updates once the CI passes: the CI fails when DocFX needs a newer .NET SDK",
-      "matchDepNames": [
-        "docfx"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
+      "matchDepNames": ["docfx"],
+      "matchUpdateTypes": ["minor", "patch"],
       "automerge": true
-    },
-    {
-      "description": "Squash-merge so the PR title becomes the Conventional Commit read by release-please",
-      "matchDepNames": [
-        "Unity Editor",
-        "docfx"
-      ],
-      "automergeStrategy": "squash"
     }
   ]
 }

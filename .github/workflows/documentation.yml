@@ -19,7 +19,7 @@ env:
   DOCFX_VERSION: 2.81.0 # renovate: docfx
   UNITY_VERSION: 6000.3.26f1 # renovate: unity-lts
   # The .NET SDK documented in the README. Renovate leaves it alone: raising it is a breaking change, see RELEASING.md.
-  DOTNET_VERSION: 8.0.x
+  DOTNET_VERSION: "8.0"
 
 jobs:
   # Build the documentation
@@ -34,24 +34,15 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: ${{ env.DOTNET_VERSION }}.x
 
+      # --framework fails when DocFX needs a newer .NET than the documented one, even if the runner has it.
       - name: Install DocFX
-        run: dotnet tool install -g docfx --version "$DOCFX_VERSION"
-
-      # The runner may ship a newer .NET than the documented one, so DocFX can run here and fail for users:
-      # check the .NET version the DocFX tool targets instead.
-      - name: Check that DocFX runs on the documented .NET SDK
         run: |
-          sdk_major=${DOTNET_VERSION%%.*}
-          tfms=$(find "$HOME/.dotnet/tools/.store/docfx" -type d -path '*/tools/net*' -name 'net*' -prune \
-            | sed 's#.*/net##' | grep -E '^[0-9]+\.[0-9]+$' | sort -uV)
-          echo "DocFX $DOCFX_VERSION targets .NET: $(echo $tfms)"
-          oldest=$(echo "$tfms" | head -n 1)
-          if [ -z "$oldest" ] || [ "${oldest%%.*}" -gt "$sdk_major" ]; then
-            echo "::error::DocFX $DOCFX_VERSION needs .NET ${oldest:-?}, the README documents .NET $sdk_major. Raise DOTNET_VERSION, the README and .gitlab-ci.yml, as a breaking change (see RELEASING.md)."
+          dotnet tool install -g docfx --version "$DOCFX_VERSION" --framework "net$DOTNET_VERSION" || {
+            echo "::error::DocFX $DOCFX_VERSION does not run on .NET $DOTNET_VERSION. Raise DOTNET_VERSION, the README and .gitlab-ci.yml, as a breaking change (see RELEASING.md)."
             exit 1
-          fi
+          }
 
       - name: Cache Unity managed DLLs
         id: cache-unity-dlls
@@ -77,10 +68,9 @@ jobs:
       # A build can succeed without resolving Unity types: check the generated links
       - name: Check Unity API links
         run: |
-          unity=$UNITY_VERSION
           page=_site/api/DocFxForUnity.Player.html
           for type in Object Component Behaviour MonoBehaviour AudioClip; do
-            grep -q "href=\"https://docs.unity.com/en-us/engine/${unity%.*}/script-reference/unityengine/${type,,}\"" $page \
+            grep -q "href=\"https://docs.unity.com/en-us/engine/${UNITY_VERSION%.*}/script-reference/unityengine/${type,,}\"" $page \
               || { echo "::error::Missing link to Unity $type in $page"; exit 1; }
           done
 

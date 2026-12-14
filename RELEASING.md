@@ -34,15 +34,19 @@ itself once the CI passes, except for a new Unity LTS line:
 | Renovate PR | What happens | What you do |
 |-------------|--------------|-------------|
 | DocFX or Unity fix, CI passes | Renovate squash-merges it as `fix(deps):` | Nothing |
-| DocFX needs a newer .NET SDK | The `Check that DocFX runs on the documented .NET SDK` step fails | Raise `DOTNET_VERSION` in the workflow, the .NET channel in `.gitlab-ci.yml` and the .NET SDK in the README, add `!` to the PR title, then merge |
+| DocFX needs a newer .NET SDK | The `Install DocFX` step fails: it installs DocFX for `DOTNET_VERSION` only | Raise `DOTNET_VERSION` in the workflow, the .NET channel in `.gitlab-ci.yml` and the .NET SDK in the README, add `!` to the PR title, then merge |
 | CI fails at another step | Renovate leaves the PR open | Fix the PR or close it |
 | New Unity LTS line (`feat(deps)!:` PR) | Renovate leaves the PR open | Decide whether to move the example to this line. If so, merge it |
 
-Automerge needs three repository settings: `main` requires the `build` check to pass, only squash-merge is allowed,
-and auto-merge is allowed.
+Automerge needs these repository settings: `main` requires the `build` check to pass, only squash-merge is allowed,
+with the PR title as the default commit message, and auto-merge is allowed.
 
 ## Publish a release
 
 1. Open the PR titled `chore(main): release <version>`, opened by release-please.
 2. Check the version and the changelog it proposes.
 3. Squash-merge it. release-please tags the commit `v<version>` and publishes the GitHub release.
+
+The release PR is opened with the `GITHUB_TOKEN`, so GitHub runs no workflow on it and the required `build` check never
+reports. Merge it as an administrator, bypassing the branch protection: it only changes `CHANGELOG.md` and
+`version.txt`.
