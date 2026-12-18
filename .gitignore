@@ -55,3 +55,7 @@ sysinfo.txt
 ## Builds
 *.apk
 *.unitypackage
+# Claude Code: regenerated at every session start by .claude/hooks/session-start.sh
+.claude/CLAUDE.md
+.claude/skills/
+.claude/references/
