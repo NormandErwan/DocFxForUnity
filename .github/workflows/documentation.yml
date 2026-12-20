@@ -14,59 +14,50 @@ permissions:
   id-token: write
   actions: read
 
+# The `renovate:` comments tell renovate.json which values to update.
+env:
+  DOCFX_VERSION: 2.81.0 # renovate: docfx
+  UNITY_VERSION: 6000.3.26f1 # renovate: unity-lts
+  # The .NET SDK documented in the README. Renovate leaves it alone: raising it is a breaking change, see RELEASING.md.
+  DOTNET_VERSION: "8.0"
+
 jobs:
   # Build the documentation
   build:
-    name: build (docfx ${{ matrix.docfx }}, Unity ${{ matrix.unity }})
     runs-on: ubuntu-latest # DocFX v2+ is cross-platform; no longer requires Windows
-    strategy:
-      fail-fast: false
-      matrix:
-        # Every tested DocFX version on the reference Unity version,
-        # then the latest DocFX on every other supported Unity version.
-        # The `renovate:` comments tell renovate.json which values to update.
-        include:
-          - { docfx: 2.60.0, unity: 6000.3.26f1 } # renovate: unity-lts
-          - { docfx: 2.64.0, unity: 6000.3.26f1 } # renovate: unity-lts
-          - { docfx: 2.77.0, unity: 6000.3.26f1 } # renovate: unity-lts
-          - { docfx: 2.81.0, unity: 6000.3.26f1, deploy: true } # renovate: docfx unity-lts
-          - { docfx: 2.81.0, unity: 6000.6.6f1 } # renovate: docfx unity-supported
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         # with:
         #   submodules: true
 
-      # DocFX 2.60 cannot load the project with the .NET 8 SDK alone (NuGet.Frameworks load failure)
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            6.0.x
-            8.0.x
+          dotnet-version: ${{ env.DOTNET_VERSION }}.x
 
+      # --framework fails when DocFX needs a newer .NET than the documented one, even if the runner has it.
       - name: Install DocFX
-        run: dotnet tool install -g docfx --version ${{ matrix.docfx }}
+        run: |
+          dotnet tool install -g docfx --version "$DOCFX_VERSION" --framework "net$DOTNET_VERSION" || {
+            echo "::error::DocFX $DOCFX_VERSION does not run on .NET $DOTNET_VERSION. Raise DOTNET_VERSION, the README and .gitlab-ci.yml, as a breaking change (see RELEASING.md)."
+            exit 1
+          }
 
       - name: Cache Unity managed DLLs
         id: cache-unity-dlls
         uses: actions/cache@v6
         with:
           path: lib/UnityEngine
-          key: unity-managed-dlls-${{ matrix.unity }}-v1
+          key: unity-managed-dlls-${{ env.UNITY_VERSION }}-v1
 
       - name: Extract Unity managed DLLs from game-ci image
         if: steps.cache-unity-dlls.outputs.cache-hit != 'true'
         run: |
           mkdir -p lib
-          docker create --name unity-editor unityci/editor:ubuntu-${{ matrix.unity }}-linux-il2cpp-4
+          docker create --name unity-editor unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-4
           docker cp unity-editor:/opt/unity/Editor/Data/Managed/UnityEngine lib/
           docker rm unity-editor
-
-      - name: Use the Unity xref map of the tested version
-        run: |
-          unity='${{ matrix.unity }}'
-          sed -i "s#UnityXrefMaps/[0-9.]*/#UnityXrefMaps/${unity%.*}/#" Documentation/docfx.json
 
       - name: Use README.md as index.md
         run: cp README.md Documentation/index.md
@@ -77,16 +68,15 @@ jobs:
       # A build can succeed without resolving Unity types: check the generated links
       - name: Check Unity API links
         run: |
-          unity='${{ matrix.unity }}'
           page=_site/api/DocFxForUnity.Player.html
           for type in Object Component Behaviour MonoBehaviour AudioClip; do
-            grep -q "href=\"https://docs.unity.com/en-us/engine/${unity%.*}/script-reference/unityengine/${type,,}\"" $page \
+            grep -q "href=\"https://docs.unity.com/en-us/engine/${UNITY_VERSION%.*}/script-reference/unityengine/${type,,}\"" $page \
               || { echo "::error::Missing link to Unity $type in $page"; exit 1; }
           done
 
       # Upload the generated documentation (only on main for deployment)
       - name: Upload site artifact
-        if: matrix.deploy && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site # Must equal the 'build.dest' value in docfx.json

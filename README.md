@@ -19,21 +19,19 @@ online: <https://normanderwan.github.io/DocFxForUnity/>. It references both C# A
 
 ## Compatibility
 
-Every combination below is built by the [CI workflow](https://github.com/NormandErwan/DocFxForUnity/blob/main/.github/workflows/documentation.yml) on each change.
+The [CI workflow](https://github.com/NormandErwan/DocFxForUnity/blob/main/.github/workflows/documentation.yml)
+builds this example on each change with the latest DocFX and the Unity LTS version of the project:
 
-| DocFX | Unity 6000.3 (6.3 LTS) | Unity 6000.6 (6.6) |
-|-------|:----------------------:|:------------------:|
-| 2.60.0 (unsupported, see below) | ✓ | |
-| 2.64.0 | ✓ | |
-| 2.77.0 | ✓ | |
-| 2.81.0 <!-- renovate: docfx --> | ✓ | ✓ |
+| DocFX | Unity | .NET SDK |
+|-------|-------|----------|
+| 2.81.0 <!-- renovate: docfx --> | 6000.3 LTS <!-- renovate: unity-lts --> | 8.0 or later |
 
-- Use DocFX **2.64 or later**, with the **.NET SDK 8.0 or later**.
-- Since DocFX 2.62, a C# compilation error stops the build. DocFX must therefore find the Unity managed DLLs,
-  see [Troubleshooting](#troubleshooting--faq). DocFX 2.60 and 2.61 build without them with only warnings, and emit pages with
-  no link to the Unity API.
-- Unity 6000.3 is the version of this example project. The CI also builds against Unity 6000.6 with its own xref
-  map, see [Reference another Unity version](#reference-another-unity-version).
+Only this combination is tested. For an older DocFX, Unity or .NET version, use a
+[release](https://github.com/NormandErwan/DocFxForUnity/releases): the README of each release lists the combination
+it was tested with. See [RELEASING.md](https://github.com/NormandErwan/DocFxForUnity/blob/main/RELEASING.md) for what changes the version number.
+
+DocFX stops on a C# compilation error: it must find the Unity managed DLLs, see [Troubleshooting](#troubleshooting--faq).
+To document another Unity version, see [Reference another Unity version](#reference-another-unity-version).
 
 ## Setup your documentation
 
@@ -163,9 +161,9 @@ If you're using GitHub:
       └── README.md
     ```
 
-    The workflow builds every DocFX and Unity version of the [Compatibility](#compatibility) table. For your project,
-    keep a single entry in `jobs.build.strategy.matrix.include`, with `deploy: true` and your Unity version.
-    The `Check Unity API links` step reads `_site/api/DocFxForUnity.Player.html`: point it to one of your pages, or delete it.
+    Set `UNITY_VERSION` at the top of the workflow to your Unity version, and `DOTNET_VERSION` to the .NET SDK your
+    DocFX version needs. Set the xref map of `docfx.json` to the same Unity version, see
+    [Reference another Unity version](#reference-another-unity-version). The `Check Unity API links` step reads `_site/api/DocFxForUnity.Player.html`: point it to one of your pages, or delete it.
 
 2. [Configure the Pages of your repository to use GitHub Actions.](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)
 3. Commit and push on the `main` branch: your documentation will be built and deployed to `https://<username>.github.io/<repository>`.
