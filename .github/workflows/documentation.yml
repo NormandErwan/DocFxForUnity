@@ -16,7 +16,7 @@ permissions:
 
 # The `renovate:` comments tell renovate.json which values to update.
 env:
-  DOCFX_VERSION: 2.81.0 # renovate: docfx
+  DOCFX_VERSION: 2.82.0 # renovate: docfx
   UNITY_VERSION: 6000.3.31f1 # renovate: unity-lts
   # The .NET SDK documented in the README. Renovate leaves it alone: raising it is a breaking change, see RELEASING.md.
   DOTNET_VERSION: "8.0"
