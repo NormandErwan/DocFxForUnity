@@ -24,7 +24,7 @@ builds this example on each change with the latest DocFX and the Unity LTS versi
 
 | DocFX | Unity | .NET SDK |
 |-------|-------|----------|
-| 2.81.0 <!-- renovate: docfx --> | 6000.3 LTS <!-- renovate: unity-lts --> | 8.0 or later |
+| 2.81.0 <!-- renovate: docfx --> | 6000.7 LTS <!-- renovate: unity-lts --> | 8.0 or later |
 
 Only this combination is tested. For an older DocFX, Unity or .NET version, use a
 [release](https://github.com/NormandErwan/DocFxForUnity/releases): the README of each release lists the combination
